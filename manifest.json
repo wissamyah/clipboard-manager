@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clipboard Manager",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Effortlessly manage clipboard history — Save crucial snippets and access them anytime.",
   "minimum_chrome_version": "123",
   "permissions": [
@@ -14,6 +14,10 @@
     "sidePanel",
     "offscreen",
     "alarms"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background.js"

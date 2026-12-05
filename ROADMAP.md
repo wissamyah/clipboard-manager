@@ -179,6 +179,7 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 - [ ] Optional encryption
 - [x] Pause automatic capture for 5 minutes or 1 hour (2.3.0)
 - [x] Stop automatic capture in one click, from the footer, the ⋯ menu or the toolbar icon (2.4.0)
+- [x] Site access only as an opt-in optional permission, for "Show the page for copies" (2.5.0)
 - [ ] Auto-clear rules
 - [ ] Password protection
 - [ ] Secure delete
@@ -240,9 +241,9 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 ---
 
 ## 🎯 Current Status
-**Just Completed:** Version 2.4.0 - source page for "Save selection", one-click stop for capture (see log below)
+**Just Completed:** Version 2.5.0 - optional source page for automatically saved copies (see log below)
 **Next Up:** Manual order for pinned items, sync of pinned snippets, images (see "Planned next")
-**Current Version:** 2.4.0
+**Current Version:** 2.5.0
 
 ---
 
@@ -313,11 +314,17 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 - Automatic saving skips private keys and access tokens as well as card numbers (setting, on by default)
 - No new permissions
 
-### Version 2.4.0 (Current)
+### Version 2.4.0
 - Items saved with right-click "Save selection" keep the page's address and title (`source`); the row shows the site under the text and opens the page on click, the details panel shows the title. Not recorded in Incognito. Search matches the site
 - Automatic saving can be stopped in one click: a stop button in the footer (with Undo), "Stop automatic saving" in the ⋯ menu, and a footer pill "Automatic saving is off · Turn on" after a quick stop
 - Right-click the toolbar icon to pause, resume, stop or turn on automatic saving; the icon's badge shows "II" while paused and "off" after a stop
 - No new permissions
+
+### Version 2.5.0 (Current)
+- "Show the page for copies" (Settings, off by default): copies made on web pages with Ctrl/Cmd+C or cut show the site they came from, like "Save selection". Turning it on requests optional site access (http/https); turning it off, or removing access on chrome://extensions, gives it back
+- A content script registered only while the setting and automatic saving are on reports that a copy happened (it reads nothing); the service worker attaches the tab's address and title to the next captured text within 3 seconds. Not recorded in Incognito; copies from other apps have no source
+- The footer drops a key hint whole when it does not fit, instead of clipping it
+- Store screenshots regenerated for 2.5.0 (source lines on rows, page in details, the new setting, the footer stop button)
 
 ### Planned next
 Chosen from what users of clipboard managers ask for most; not started.
@@ -326,7 +333,7 @@ Chosen from what users of clipboard managers ask for most; not started.
 - Images (the watcher reads text only, and images need IndexedDB instead of `chrome.storage.local`)
 
 ### Decided against for now
-- Source page for automatically saved items: the clipboard does not say where a copy was made, so the best possible is a guess (the tab in front at the time), which needs the `tabs` permission ("Read your browsing history" warning) and is wrong for copies made in other apps. Could come back as an opt-in setting with an optional permission
+- Guessing the source of automatically saved copies from the tab in front: needs the `tabs` permission and is wrong for copies made in other apps. Done instead in 2.5.0 as an opt-in that hears the copy event on the page itself
 - Text expansion: needs a content script on every site, which means bringing back the `<all_urls>` access removed in 2.2.0
 - Scheduled automatic backups: writing a file without a click needs the `downloads` permission, which shows an install warning
 

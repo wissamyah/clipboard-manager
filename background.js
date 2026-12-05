@@ -14,6 +14,10 @@ const WATCHER_PATH = 'offscreen.html';
 const WATCHER_URL = chrome.runtime.getURL(WATCHER_PATH);
 const WATCHDOG_ALARM = 'cm-capture-watchdog';
 const RESUME_ALARM = 'cm-capture-resume';
+const COPY_SCRIPT_ID = 'cm-copy-source';
+const COPY_SCRIPT_FILE = 'js/copy-source.js';
+const LAST_COPY_KEY = 'cm:lastCopy';
+const COPY_MATCH_MS = 3000;
 
 /* ---------- Automatic capture ---------- */
 
@@ -67,6 +71,7 @@ function syncCapture() {
       await chrome.alarms.clear(WATCHDOG_ALARM);
     }
 
+    await syncCopySource(settings);
     showCaptureState(settings);
   };
   syncChain = syncChain.then(run, run).catch((error) => console.error('Capture sync failed:', error));
@@ -75,10 +80,84 @@ function syncCapture() {
 
 async function handleCapture(text) {
   const { settings } = await CM.Store.read();
+  const source = await takeCopySource(settings);
   if (!CM.captureActive(settings)) return;
   if (settings.skipSensitive && CM.looksSensitive(text)) return;
-  await CM.Store.addText(text);
+  await CM.Store.addText(text, source ? { source } : {});
 }
+
+/* ---------- Source page for automatic capture (opt-in) ---------- */
+
+// With "Show the page for copies" on, js/copy-source.js runs on web pages and
+// says when a copy happens there, nothing more. The page's address and title
+// come from Chrome (sender.tab) and go to the next text the watcher reports,
+// if it arrives within a few seconds. Copies made in other apps never get a
+// source. The note lives in session storage because the service worker may
+// sleep between the copy and the watcher's report.
+
+const hasSiteAccess = () => chrome.permissions.contains({ origins: CM.SITE_ORIGINS }).catch(() => false);
+
+/** Register the copy notifier exactly while the setting, capture and site access are all on. */
+async function syncCopySource(settings) {
+  const granted = await hasSiteAccess();
+  if (settings.copySource && !granted) {
+    // Site access was taken away (chrome://extensions): the setting follows.
+    await CM.Store.setSettings({ copySource: false });
+    return;
+  }
+  const want = settings.copySource && settings.autoCapture && granted;
+  const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [COPY_SCRIPT_ID] })).length > 0;
+  if (want && !registered) {
+    await chrome.scripting.registerContentScripts([
+      { id: COPY_SCRIPT_ID, js: [COPY_SCRIPT_FILE], matches: CM.SITE_ORIGINS, allFrames: true, runAt: 'document_start' }
+    ]);
+    // Registration only reaches pages loaded from now on; cover open tabs too.
+    const tabs = await chrome.tabs.query({ url: CM.SITE_ORIGINS }).catch(() => []);
+    await Promise.all(
+      tabs.map((tab) =>
+        chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: [COPY_SCRIPT_FILE] }).catch(() => {})
+      )
+    );
+  } else if (!want && registered) {
+    await chrome.scripting.unregisterContentScripts({ ids: [COPY_SCRIPT_ID] });
+  }
+  if (!want) await chrome.storage.session.remove(LAST_COPY_KEY);
+}
+
+async function noteCopy(tab) {
+  if (!tab || tab.incognito) return;
+  const { settings } = await CM.Store.read();
+  if (!settings.copySource || !CM.captureActive(settings)) return;
+  const source = CM.normalizeSource({ url: tab.url, title: tab.title });
+  if (source) await chrome.storage.session.set({ [LAST_COPY_KEY]: { source, at: Date.now() } });
+  else await chrome.storage.session.remove(LAST_COPY_KEY);
+}
+
+/** The page of a copy made just now, used once. */
+async function takeCopySource(settings) {
+  const { [LAST_COPY_KEY]: last } = await chrome.storage.session.get(LAST_COPY_KEY);
+  if (!last) return null;
+  await chrome.storage.session.remove(LAST_COPY_KEY);
+  if (!settings.copySource || Date.now() - last.at > COPY_MATCH_MS) return null;
+  return last.source;
+}
+
+const touchesSiteOrigins = (permissions) => (permissions.origins || []).some((o) => CM.SITE_ORIGINS.includes(o) || o === '<all_urls>');
+
+// Site access is the opt-in: granting it (from Settings, or on
+// chrome://extensions) turns the setting on, taking it away turns it off.
+chrome.permissions.onAdded.addListener(async (permissions) => {
+  if (!touchesSiteOrigins(permissions) || !(await hasSiteAccess())) return;
+  const { settings } = await CM.Store.read();
+  if (!settings.copySource) await CM.Store.setSettings({ copySource: true });
+});
+
+chrome.permissions.onRemoved.addListener(async (permissions) => {
+  if (!touchesSiteOrigins(permissions)) return;
+  const { settings } = await CM.Store.read();
+  if (settings.copySource) await CM.Store.setSettings({ copySource: false });
+  else syncCapture();
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return;
@@ -89,6 +168,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((error) => console.error('Capture failed:', error))
       .finally(() => sendResponse(true));
     return true;
+  }
+
+  if (message?.type === 'cm:copied' && sender.tab) {
+    noteCopy(sender.tab).catch((error) => console.error('Copy note failed:', error));
+    return;
   }
 
   if (message?.type === 'cm:sync-capture') syncCapture();
@@ -160,11 +244,13 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 /**
  * Up to 2.1.0 capture was a content script on every site. Drop what it left
- * behind: the registration and the site access it needed.
+ * behind: the registration and the site access it needed, unless site access
+ * is now in use for "Show the page for copies".
  */
 async function retireContentScriptCapture() {
   await chrome.scripting.unregisterContentScripts({ ids: ['cm-capture'] }).catch(() => {});
-  await chrome.permissions.remove({ origins: ['<all_urls>'] }).catch(() => {});
+  const { settings } = await CM.Store.read();
+  if (!settings.copySource) await chrome.permissions.remove({ origins: ['<all_urls>'] }).catch(() => {});
 }
 
 /* ---------- Context menus ---------- */

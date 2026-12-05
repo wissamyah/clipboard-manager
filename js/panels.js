@@ -374,6 +374,7 @@
     for (const radio of s.themeRadios) radio.checked = radio.value === settings.theme;
     s.capture.checked = settings.autoCapture;
     s.skipSensitive.checked = settings.skipSensitive;
+    s.copySource.checked = settings.copySource;
     s.max.value = String(settings.maxItems);
     s.autoDelete.value = String(settings.autoDeleteDays);
     s.relative.checked = settings.relativeTime;
@@ -406,6 +407,29 @@
     CM.app.toast(autoCapture ? 'Automatic saving is on' : 'Automatic saving is off');
   }
 
+  async function toggleCopySource() {
+    if (!s.copySource.checked) {
+      await CM.app.actions.setSettings({ copySource: false });
+      await chrome.permissions.remove({ origins: CM.SITE_ORIGINS }).catch(() => {});
+      CM.app.toast('Copies no longer record the page');
+      return;
+    }
+    // Must be the first await: Chrome only shows the prompt during the click.
+    let granted = false;
+    try {
+      granted = await chrome.permissions.request({ origins: CM.SITE_ORIGINS });
+    } catch {
+      granted = false;
+    }
+    if (!granted) {
+      s.copySource.checked = false;
+      CM.app.toast('Site access was not allowed');
+      return;
+    }
+    const settings = await CM.app.actions.setSettings({ copySource: true });
+    CM.app.toast(settings.autoCapture ? 'Copies on web pages now show the page' : 'Turn on automatic saving to record pages');
+  }
+
   CM.Settings = {
     isOpen: () => s.panel.classList.contains('open'),
 
@@ -431,6 +455,7 @@
         themeRadios: [...document.querySelectorAll('input[name="theme"]')],
         capture: $('#s-capture'),
         skipSensitive: $('#s-skip-sensitive'),
+        copySource: $('#s-copy-source'),
         max: $('#s-max'),
         autoDelete: $('#s-autodelete'),
         relative: $('#s-relative'),
@@ -449,6 +474,7 @@
       }
       s.capture.addEventListener('change', toggleCapture);
       s.skipSensitive.addEventListener('change', () => CM.app.actions.setSettings({ skipSensitive: s.skipSensitive.checked }));
+      s.copySource.addEventListener('change', toggleCopySource);
       s.max.addEventListener('change', () =>
         changeRetention({ maxItems: Number(s.max.value) }, s.max, CM.app.state.settings.maxItems)
       );

@@ -1,11 +1,11 @@
-# Chrome Web Store Update Guide for Clipboard Manager v2.4.0
+# Chrome Web Store Update Guide for Clipboard Manager v2.5.0
 
 ## Pre-Update Checklist
-- [x] Version updated in manifest.json to "2.4.0"
+- [x] Version updated in manifest.json to "2.5.0"
 - [x] documentation.html updated for the new interface and features
-- [x] privacy_policy.html updated (2.4: source page stored with right-click "Save selection", one-click stop; 2.3: paste into the page, right-click paste list, pausing, wider secret skipping; 2.2: automatic saving from the system clipboard, offscreen/alarms permissions, site access removed)
+- [x] privacy_policy.html updated (2.5: optional site access for "Show the page for copies"; 2.4: source page stored with right-click "Save selection", one-click stop; 2.3: paste into the page, right-click paste list, pausing, wider secret skipping; 2.2: automatic saving from the system clipboard, offscreen/alarms permissions, site access removed)
 - [ ] Load the unpacked extension and test on a real Chrome profile (see "What to test" below)
-- [ ] Test the update path: install v1.2.1 with some saved items, then load v2.4.0 over it and confirm the history is migrated
+- [ ] Test the update path: install v1.2.1 with some saved items, then load v2.5.0 over it and confirm the history is migrated
 - [ ] Publish the updated privacy_policy.html to its public URL (GitHub Pages) **before** submitting. It now needs `tokens.css`, `pages.css`, `js/theme-init.js` and `icon-48.png` next to it
 - [ ] Confirm the "Last updated" / "Effective" dates in privacy_policy.html match the day you publish
 - [ ] Create a backup of the current store version
@@ -16,6 +16,7 @@
 - Turning "Save copies automatically" on and off (no permission prompt). With it on, copy text in another app, in the address bar and on a page: each appears within about a second, also while Chrome is in the background
 - Update path for capture: load v2.1.0 with automatic saving on, then load v2.2.0 over it. Capture keeps working and `chrome://extensions` no longer lists site access
 - Right-click → "Save selection to Clipboard Manager" (new in 2.4): the item shows the site under its text; clicking the site opens the page in a new tab, and the details panel shows the page title. Nothing is recorded in an Incognito window (when the extension is allowed there). Saving the same text from another page updates the site. Export → import keeps it
+- "Show the page for copies" (new in 2.5): with automatic saving on, turn it on in Settings. Chrome asks for site access; declining leaves it off with a toast. Allowed: copy text with Ctrl/Cmd+C on an already open page and on a newly loaded one, and on a page's Copy button that uses execCommand: the item shows the site. Copies from another app, the address bar and an Incognito window show none. Turn it off: `chrome://extensions` no longer lists site access. Removing site access on `chrome://extensions` turns the setting off. Stopping automatic saving unregisters the page script
 - Paste into the page (new in 2.3): focus an `<input>`, a `<textarea>`, a rich editor (Gmail compose) and a field inside an iframe, then open the popup and press Ctrl/Cmd+Enter on an item. The text lands at the caret and the popup closes. With no field focused, or on `chrome://` pages, it copies instead and says so. Repeat from the side panel and the floating window
 - Right-click a text field → "Paste from Clipboard Manager": pinned items first, then recent ones; the list follows the history as it changes
 - Ctrl/Cmd+1…9 copies the row in that position; holding Ctrl/Cmd shows the numbers
@@ -32,7 +33,7 @@ The folder now contains development files that must **not** be uploaded (`node_m
 
 ```bash
 # macOS / Linux, run in the extension directory:
-zip -r ../clipboard-manager-v2.4.0.zip \
+zip -r ../clipboard-manager-v2.5.0.zip \
   manifest.json background.js popup.html popup.js offscreen.html \
   styles.css tokens.css pages.css \
   documentation.html privacy_policy.html \
@@ -41,7 +42,7 @@ zip -r ../clipboard-manager-v2.4.0.zip \
 
 ```powershell
 # Windows PowerShell:
-Compress-Archive -Force -DestinationPath ../clipboard-manager-v2.4.0.zip -Path `
+Compress-Archive -Force -DestinationPath ../clipboard-manager-v2.5.0.zip -Path `
   manifest.json, background.js, popup.html, popup.js, offscreen.html, styles.css, tokens.css, pages.css, `
   documentation.html, privacy_policy.html, icon-16.png, icon-48.png, icon-128.png, js
 ```
@@ -55,7 +56,7 @@ Compress-Archive -Force -DestinationPath ../clipboard-manager-v2.4.0.zip -Path `
 1. Click on "Clipboard Manager" extension
 2. Navigate to "Package" tab
 3. Click "Upload new package"
-4. Upload `clipboard-manager-v2.4.0.zip`
+4. Upload `clipboard-manager-v2.5.0.zip`
 5. Wait for validation to complete
 
 ## Step 4: Update Store Listing
@@ -64,6 +65,9 @@ Compress-Archive -Force -DestinationPath ../clipboard-manager-v2.4.0.zip -Path `
 Replace the v1.2.1 feature text (the statistics dashboard, storage optimization, compression and markdown preview no longer exist):
 
 ```
+NEW IN 2.5
+• Optional: text you copy on a web page shows the site it came from (asks for site access; off by default)
+
 NEW IN 2.4
 • Text saved with right-click "Save selection" shows the site it came from; click it to go back to the page
 • Stop automatic saving in one click, from the footer, the menu or by right-clicking the toolbar icon
@@ -78,7 +82,7 @@ NEW IN 2.3
 
 NEW IN 2.2
 • Automatic saving now records text you copy anywhere on your computer, not only on web pages (optional, off by default)
-• No access to the sites you visit is needed any more
+• No access to the sites you visit is needed (2.5 asks for it only if you turn on "Show the page for copies")
 • Floating window, with one-click buttons for it and the side panel
 
 VERSION 2.0 - A COMPLETE REDESIGN
@@ -105,12 +109,13 @@ PRIVATE BY DESIGN
 ```
 
 ### Update Screenshots (Recommended)
-The five screenshots in `store-assets/` (1280x800 PNG) were regenerated for the 2.3.0 interface; upload them in place of the 2.1.0 ones.
-1. `screenshot-1-history.png`: main list, light theme, a hovered row with its checkbox and actions
-2. `screenshot-2-search.png`: search with highlighted matches and filter chips
-3. `screenshot-3-edit.png`: item details / editing
-4. `screenshot-4-settings.png`: settings (theme, automatic saving, history)
-5. `screenshot-5-dark-sidepanel.png`: dark theme in the side panel
+The five screenshots in `store-assets/` (1280x800 PNG) were regenerated for the 2.5.0 interface; upload them in place of the earlier ones.
+1. `screenshot-1-history.png`: main list, light theme, a hovered row with its checkbox and actions; rows show the site a copy came from, and the footer shows the pause and stop buttons
+2. `screenshot-2-search.png`: search with highlighted matches and filter chips (search covers the source site)
+3. `screenshot-3-edit.png`: item details / editing, with the page the text came from ("From …")
+4. `screenshot-4-settings.png`: settings: automatic saving, secret skipping and "Show the page for copies"
+5. `screenshot-5-dark-sidepanel.png`: dark theme in the side panel, with source sites on rows
+The cover and small promo images are unchanged.
 
 ## Step 5: Privacy Practices
 Open the "Privacy practices" tab. Several answers change in v2.0.0.
@@ -128,7 +133,7 @@ Open the "Privacy practices" tab. Several answers change in v2.0.0.
 - **sidePanel**: "Lets the user open their clipboard history in Chrome's side panel"
 - **offscreen**: "Service workers cannot read the clipboard. While the user has 'Save copies automatically' turned on, an offscreen document (reason: CLIPBOARD) reads the clipboard text and passes it to the service worker, which stores it in chrome.storage.local. The document is closed when the setting is turned off. Nothing is transmitted"
 - **alarms**: "A one-minute alarm, set only while 'Save copies automatically' is on, re-opens the offscreen clipboard document if Chrome has closed it. A second, one-off alarm resumes automatic saving when a pause the user started ends"
-- **Host permissions**: none. The optional `<all_urls>` permission from v2.0-2.1 is removed; the update revokes it for users who had granted it
+- **Host permissions** (optional, `http://*/*` and `https://*/*`, never requested at install): "Requested only when the user turns on 'Show the page for copies' in Settings, and removed when they turn it off. While that setting and automatic saving are on, a content script (js/copy-source.js, in the package) listens for copy and cut events on web pages and tells the service worker that a copy happened; it does not read the page, the selection or the clipboard. The service worker takes the tab's URL and title from the message sender and stores them locally with the copied text, so the item can show the site it came from. Not recorded in Incognito. Nothing is transmitted"
 
 ### Remote code
 - "No, I am not using remote code"
@@ -140,7 +145,7 @@ v1.2.1 declared "This extension does not collect user data". With automatic savi
 - ✅ "I do not use or transfer user data to determine creditworthiness or for lending purposes"
 
 ### Privacy policy URL
-Must point to the published v2.4.0 policy.
+Must point to the published v2.5.0 policy.
 
 ## Step 6: Distribution Settings
 - **Visibility**: Public
@@ -153,6 +158,7 @@ Must point to the published v2.4.0 policy.
 3. Click "Submit"
 
 ## Review Timeline
+- v2.5.0 adds optional host permissions (http/https), requested at runtime only for "Show the page for copies". Optional permissions show no install warning, but host access tends to trigger an in-depth review. Declaring **Web history** in the data-usage answers is now the safer choice
 - v2.4.0 adds no permission. "Save selection" now stores the page's address and title with the text (locally); the activeTab justification and the privacy policy say so. Consider whether the data-usage answers should also declare **Web history** for this, given the dashboard's definition
 - v2.3.0 adds no permission, but it starts writing into pages (at the user's request) through the existing activeTab and scripting permissions; the justifications above were updated for that
 - v2.2.0 widens what automatic saving reads (the system clipboard) and adds the offscreen and alarms permissions, so expect an in-depth review that can take longer than the usual 1-3 business days
@@ -160,7 +166,7 @@ Must point to the published v2.4.0 policy.
 
 ## What existing users will see
 - The permissions added since v1.2.1 (contextMenus, activeTab, scripting, sidePanel, offscreen, alarms) do not show an install warning, so the update should not disable the extension. Verify this with the update-path test above
-- No site access is requested. Users who had automatic saving on in v2.0-2.1 keep it on, now covering copies made anywhere; the site access they granted is removed
+- No site access is requested at install or update; only the optional "Show the page for copies" setting asks for it. Users who had automatic saving on in v2.0-2.1 keep it on, now covering copies made anywhere; the site access they granted is removed
 - Their history is migrated automatically on first run
 
 ## Common Rejection Reasons

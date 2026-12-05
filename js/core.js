@@ -26,8 +26,12 @@ CM.DEFAULT_SETTINGS = {
   relativeTime: true,
   skipSensitive: true, // automatic capture skips card numbers and secret keys
   pauseUntil: 0, // ms timestamp; automatic capture is paused until then
-  quickStopped: false // turned off from a quick control (footer, ⋯ menu, toolbar menu); offers a one-click "Turn on"
+  quickStopped: false, // turned off from a quick control (footer, ⋯ menu, toolbar menu); offers a one-click "Turn on"
+  copySource: false // automatic capture records the page a copy was made on (needs CM.SITE_ORIGINS)
 };
+
+/** Site access requested, as an optional permission, for copySource. */
+CM.SITE_ORIGINS = ['http://*/*', 'https://*/*'];
 
 /** Whether automatic capture should be running right now. */
 CM.captureActive = (settings, now = Date.now()) => settings.autoCapture && now >= settings.pauseUntil;
@@ -257,7 +261,8 @@ CM.normalizeSettings = (raw) => {
     relativeTime: s.relativeTime !== false,
     skipSensitive: s.skipSensitive !== false,
     pauseUntil: Number.isFinite(Number(s.pauseUntil)) && Number(s.pauseUntil) > 0 ? Math.round(Number(s.pauseUntil)) : 0,
-    quickStopped: s.autoCapture !== true && s.quickStopped === true
+    quickStopped: s.autoCapture !== true && s.quickStopped === true,
+    copySource: s.copySource === true
   };
 };
 

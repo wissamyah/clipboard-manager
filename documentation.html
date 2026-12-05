@@ -43,7 +43,7 @@
         <h1>Clipboard Manager</h1>
         <p class="lead">A fast, keyboard-friendly clipboard history for Chrome. Save text, find it again in a keystroke, and keep everything on your own device.</p>
         <div class="meta">
-          <span class="pill accent">Version 2.4.0</span>
+          <span class="pill accent">Version 2.5.0</span>
           <span class="pill">Updated November 22, 2026</span>
         </div>
       </header>
@@ -79,6 +79,9 @@
             <h3>Shortcut and right-click</h3>
             <p>Open with <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>V</kbd>, or save a selection from the context menu.</p>
           </div>
+        </div>
+        <div class="note">
+          <p><strong>New in version 2.5.</strong> Turn on <strong>Show the page for copies</strong> in Settings and text you copy on a web page with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>C</kbd> shows the site it came from, like a right-click save. It is optional and asks Chrome for access to the sites you visit.</p>
         </div>
         <div class="note">
           <p><strong>New in version 2.4.</strong> Text you save with right-click → <strong>Save selection</strong> now shows the site it came from under the item; click it to go back to the page. Automatic saving can be stopped in one click with the stop button in the footer, the <strong>⋯</strong> menu, or by right-clicking the toolbar icon, and turned back on just as fast.</p>
@@ -120,11 +123,11 @@
         </div>
         <p>Saving text you already have does not create a duplicate; the existing item moves to the top. A single item can hold up to 100,000 characters. Only text is supported, not images or files.</p>
         <h3>Where an item came from</h3>
-        <p>Items saved with the right-click <strong>Save selection</strong> show the site's name under the text, for example <em>example.com</em>. Click it to open the page in a new tab; the item's details show the page title too. Automatic saving cannot tell where a copy was made (it may not even be in Chrome), so automatically saved items, items saved with the Save button and new snippets have no source. If you save the same text again from another page, the item shows the most recent page.</p>
+        <p>Items saved with the right-click <strong>Save selection</strong> show the site's name under the text, for example <em>example.com</em>. Click it to open the page in a new tab; the item's details show the page title too. Automatically saved copies show the site too if you turn on <strong>Show the page for copies</strong> in Settings: Chrome asks you to allow access to the sites you visit, which the extension uses only to notice that you copied on a page and to get its address and title (it does not read the page). Copies made in other apps, in the address bar or in Incognito windows have no site. Items saved with the Save button and new snippets have no source. If you save the same text again from another page, the item shows the most recent page.</p>
 
         <h3>About automatic saving</h3>
         <ul>
-          <li>It is off by default. Turn it on in Settings; no extra permission is needed.</li>
+          <li>It is off by default. Turn it on in Settings; no extra permission is needed. Only the optional <strong>Show the page for copies</strong> asks for access to sites.</li>
           <li>It saves text copied anywhere: web pages, the address bar, PDFs and other apps. It works while Chrome is running, even in the background, and a copy appears within about a second.</li>
           <li>Text that looks like a card number, a private key or an access token (GitHub, AWS, Stripe, JWT and similar) is skipped; you can turn that off in Settings. Passwords are <strong>not</strong> skipped: the clipboard does not say where a copy came from.</li>
           <li><strong>Pause it</strong> before copying something you do not want kept: open the <strong>⋯</strong> menu and choose <strong>Pause saving for 5 minutes</strong> or <strong>1 hour</strong>, or click the pause button at the right of the footer to pause for 5 minutes. The footer shows when saving resumes; click it to resume sooner. Nothing copied during a pause is saved.</li>
@@ -211,6 +214,7 @@
               <tr><td><strong>Theme</strong></td><td>System, Light or Dark.</td></tr>
               <tr><td><strong>Save copies automatically</strong></td><td>Saves the text you copy anywhere on your computer while Chrome is running. Off by default. Pause or stop it from the buttons in the footer, the <strong>⋯</strong> menu, or the toolbar icon's right-click menu.</td></tr>
               <tr><td><strong>Skip card numbers and secret keys</strong></td><td>Automatic saving leaves out text that looks like a card number, a private key or an access token. On by default. Passwords cannot be recognized.</td></tr>
+              <tr><td><strong>Show the page for copies</strong></td><td>Automatically saved copies made on a web page show the site they came from. Off by default. Turning it on asks Chrome for access to the sites you visit; the extension only uses it to notice a copy on a page and get the page's address and title. Turning it off gives the access back.</td></tr>
               <tr><td><strong>Open shortcut</strong></td><td>Shows the current shortcut and lets you change it.</td></tr>
               <tr><td><strong>Keep up to</strong></td><td>100, 500, 1,000 or 5,000 items. The oldest unprotected items are removed first.</td></tr>
               <tr><td><strong>Delete automatically</strong></td><td>Never, or after 7, 30 or 90 days. Off by default.</td></tr>
@@ -280,7 +284,7 @@
 
       <footer class="site-footer">
         <p>&copy; 2024–2026 Clipboard Manager. All rights reserved.</p>
-        <p>Version 2.4.0</p>
+        <p>Version 2.5.0</p>
       </footer>
     </main>
   </div>
