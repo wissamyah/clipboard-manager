@@ -10,8 +10,8 @@ Chrome extension (Manifest V3) that manages clipboard history with features for 
 
 ### Files
 - `manifest.json`: MV3 config. Permissions: clipboardRead, clipboardWrite, storage, contextMenus, activeTab, scripting, sidePanel, offscreen, alarms. No host permissions. Defines the `_execute_action` shortcut (Alt+Shift+V) and the side panel (`popup.html?panel=1`).
-- `js/core.js`: Shared, DOM-free core loaded by both the popup and the service worker (`importScripts`). Exposes the global `CM`: `CM.Store` (all storage access), `CM.detectType`, `CM.normalizeItem`, `CM.enforceLimits`, `CM.looksSensitive`, `CM.captureActive`, `CM.pasteIntoTab`, schema migration.
-- `background.js`: Service worker. Runs the data migration on install/update, owns the context menus ("Save selection" and the "Paste from Clipboard Manager" submenu, `rebuildMenus`), keeps the capture watcher open exactly while capture is on and not paused (`syncCapture`), and stores what it reports.
+- `js/core.js`: Shared, DOM-free core loaded by both the popup and the service worker (`importScripts`). Exposes the global `CM`: `CM.Store` (all storage access), `CM.detectType`, `CM.normalizeItem`, `CM.normalizeSource`, `CM.enforceLimits`, `CM.looksSensitive`, `CM.captureActive`, `CM.captureMode`, `CM.capturePatch`, `CM.pasteIntoTab`, schema migration.
+- `background.js`: Service worker. Runs the data migration on install/update, owns the context menus ("Save selection", the "Paste from Clipboard Manager" submenu and the capture controls on the toolbar icon, `rebuildMenus`), keeps the capture watcher open exactly while capture is on and not paused (`syncCapture`), stores what it reports, and shows the capture state on the toolbar icon (`showCaptureState`: menu visibility, badge, tooltip).
 - `offscreen.html` / `js/offscreen.js`: The capture watcher, an offscreen document (reason `CLIPBOARD`). Polls the system clipboard once a second and sends new text to the service worker. Exists only while `autoCapture` is on and not paused.
 - `popup.html` / `popup.js`: The main list UI (search, filter chips, keyed row rendering, keyboard handling, bulk mode, toasts). One page for three surfaces: the popup, the side panel (`?panel=1`) and the floating window (`?window=1`, a `chrome.windows` popup-type window, single instance). `js/theme-init.js` tags `<html>` with `in-sidepanel` / `in-window`.
 - `js/panels.js`: Slide-over panels (item detail/edit, settings), the confirm dialog, theming (`CM.applyTheme`) and import/export (`CM.Data`).
@@ -33,7 +33,14 @@ Chrome extension (Manifest V3) that manages clipboard history with features for 
 - The first read after the watcher starts is a baseline and is never saved. `copyText` in `popup.js` sends `cm:clipboard-written` so copying a saved item is not captured as a new copy.
 - `syncCapture()` is idempotent and runs on install/update, browser startup, any settings change, a one-minute watchdog alarm, the resume alarm, and when the UI opens (`cm:sync-capture`).
 - Pausing sets `settings.pauseUntil` (a timestamp). The watcher is closed for the duration, so the clipboard is not read and the first read afterwards is a baseline; a one-off alarm reopens it. Turning the setting off or on clears the pause.
+- Capture controls all go through `CM.capturePatch` (`pause`, `resume`, `stop`, `start`) and show by `CM.captureMode(settings)`: `running`, `paused`, `stopped` (off after a quick stop: `settings.quickStopped`) or `off` (never on, or turned off in Settings). Quick controls: the footer pause and stop buttons, the footer pill (paused → Resume, stopped → Turn on), the ⋯ menu entries (`data-capture` lists the modes they show in) and the toolbar icon's menu (`contexts: ['action']`, visibility updated by `showCaptureState`). Stop has an Undo toast. The Settings toggle clears `quickStopped`, so turning it off there shows no pill. Nothing offers "Turn on" to someone who never turned capture on: that goes through Settings, which explains what it saves.
+- Badge: `II` while paused, `off` while stopped, empty otherwise. `flashBadge` (the check mark after "Save selection") goes back to that state.
 - Capture cannot tell where a copy came from, so it cannot skip password fields. The settings text, `privacy_policy.html` and `documentation.html` say so; keep them saying so.
+
+### Source page
+- Only right-click "Save selection" records where text came from: `item.source = { url, title? }` from `info.pageUrl` and `tab.title`, skipped for incognito tabs. Saving the same text again from a page replaces the source.
+- Automatic capture cannot know where a copy was made; do not guess from the active tab (it needs the `tabs` permission and is wrong for copies made in other apps).
+- Rows show `CM.sourceHost(source)` under the text (`.row-source`, `data-act="source"` opens the page in a new tab); the details panel shows the title. Search matches host and title. No favicons (no network requests).
 
 ### Pasting into the page
 - `CM.pasteIntoTab(tabId, text, frameId?)` injects `pageInsert` (in `js/core.js`, self-contained because it is serialized into the page) with `chrome.scripting`. It only looks at the focused element and inserts text there; it never reads page content. Keep it that way: `privacy_policy.html` says so.
@@ -60,9 +67,10 @@ clipboardHistory: [{
   pinned: boolean,
   tags: string[],
   type: 'url' | 'email' | 'phone' | 'color' | 'code' | 'text',  // always derived from text
-  title?: string       // optional snippet name
+  title?: string,      // optional snippet name
+  source?: { url: string, title?: string }  // page a "Save selection" came from; http(s) only
 }],
-settings: { theme, autoCapture, maxItems, autoDeleteDays, relativeTime, skipSensitive, pauseUntil },
+settings: { theme, autoCapture, maxItems, autoDeleteDays, relativeTime, skipSensitive, pauseUntil, quickStopped },
 schemaVersion: 2
 ```
 - Tags are derived from items; there is no global tag list. Tag colours come from `CM.tagHue(name)`.
@@ -81,7 +89,7 @@ schemaVersion: 2
 
 ### Selection and footer
 - Bulk mode starts from the ⋯ menu ("Select items") or from the checkbox that replaces a row's type tile on hover (`.row-check`, CSS only, `@media (hover: hover)`). In bulk mode every row shows its checkbox.
-- The footer ends with `.footer-actions`: a pause button (5 minutes, shown only while capture is running) and a settings button. The footer is a container (`footer`); narrow widths drop key hints instead of clipping them.
+- The footer ends with `.footer-actions`: a pause button (5 minutes, shown only while capture is running), a stop button (shown while running or paused) and a settings button. The footer is a container (`footer`); narrow widths drop key hints instead of clipping them.
 
 ### Destructive actions
 - Deletes are immediate with an Undo toast. Only Clear history, retention changes that would remove items, and discarding unsaved edits use the confirm dialog (`CM.confirm`).

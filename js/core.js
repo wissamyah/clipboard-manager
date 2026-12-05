@@ -25,11 +25,31 @@ CM.DEFAULT_SETTINGS = {
   autoDeleteDays: 0, // 0 = never
   relativeTime: true,
   skipSensitive: true, // automatic capture skips card numbers and secret keys
-  pauseUntil: 0 // ms timestamp; automatic capture is paused until then
+  pauseUntil: 0, // ms timestamp; automatic capture is paused until then
+  quickStopped: false // turned off from a quick control (footer, ⋯ menu, toolbar menu); offers a one-click "Turn on"
 };
 
 /** Whether automatic capture should be running right now. */
 CM.captureActive = (settings, now = Date.now()) => settings.autoCapture && now >= settings.pauseUntil;
+
+/**
+ * The state the capture controls show.
+ * @returns {'running'|'paused'|'stopped'|'off'} 'stopped' is off after a
+ *   quick stop, 'off' is off for any other reason (never turned on, or turned
+ *   off in Settings)
+ */
+CM.captureMode = (settings, now = Date.now()) => {
+  if (!settings.autoCapture) return settings.quickStopped ? 'stopped' : 'off';
+  return now < settings.pauseUntil ? 'paused' : 'running';
+};
+
+/** Settings patches for the capture controls. */
+CM.capturePatch = {
+  pause: (minutes) => ({ pauseUntil: Date.now() + minutes * 60000 }),
+  resume: () => ({ pauseUntil: 0 }),
+  stop: () => ({ autoCapture: false, pauseUntil: 0, quickStopped: true }),
+  start: () => ({ autoCapture: true, pauseUntil: 0, quickStopped: false })
+};
 
 CM.uid = () => crypto.randomUUID();
 
@@ -197,7 +217,34 @@ CM.normalizeItem = (raw, opts = {}) => {
   if (typeof raw.title === 'string' && raw.title.trim()) {
     item.title = raw.title.trim().slice(0, 80);
   }
+  const source = CM.normalizeSource(raw.source);
+  if (source) item.source = source;
   return item;
+};
+
+/**
+ * The page an item was saved from: a web address and, optionally, the page
+ * title. Only http(s) addresses are kept.
+ * @returns {{url: string, title?: string}|null}
+ */
+CM.normalizeSource = (raw) => {
+  if (!raw || typeof raw.url !== 'string' || raw.url.length > 2048) return null;
+  const url = CM.normalizeUrl(raw.url);
+  if (!url || !/^https?:\/\//i.test(raw.url.trim())) return null;
+  const source = { url };
+  if (typeof raw.title === 'string' && raw.title.trim()) {
+    source.title = raw.title.replace(/\s+/g, ' ').trim().slice(0, 200);
+  }
+  return source;
+};
+
+/** Short label for a source: its host name without "www.". */
+CM.sourceHost = (source) => {
+  try {
+    return new URL(source.url).hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
 };
 
 CM.normalizeSettings = (raw) => {
@@ -209,7 +256,8 @@ CM.normalizeSettings = (raw) => {
     autoDeleteDays: CM.AUTO_DELETE_OPTIONS.includes(Number(s.autoDeleteDays)) ? Number(s.autoDeleteDays) : 0,
     relativeTime: s.relativeTime !== false,
     skipSensitive: s.skipSensitive !== false,
-    pauseUntil: Number.isFinite(Number(s.pauseUntil)) && Number(s.pauseUntil) > 0 ? Math.round(Number(s.pauseUntil)) : 0
+    pauseUntil: Number.isFinite(Number(s.pauseUntil)) && Number(s.pauseUntil) > 0 ? Math.round(Number(s.pauseUntil)) : 0,
+    quickStopped: s.autoCapture !== true && s.quickStopped === true
   };
 };
 
@@ -426,7 +474,7 @@ CM.Store = {
    * Save a piece of text. An identical existing item is moved to the top
    * instead of being duplicated.
    * @param {string} rawText
-   * @param {Object} [extra] optional title / tags / pinned / favorite
+   * @param {Object} [extra] optional title / tags / pinned / favorite / source
    * @returns {Promise<{item?: Object, duplicate?: boolean, error?: string}>}
    */
   async addText(rawText, extra = {}) {
@@ -439,6 +487,9 @@ CM.Store = {
       const existing = items.find((i) => i.text === text);
       if (existing) {
         existing.timestamp = Date.now();
+        // Saved again from a page: remember where it was seen last.
+        const source = CM.normalizeSource(extra.source);
+        if (source) existing.source = source;
         result = { item: existing, duplicate: true };
         return items;
       }

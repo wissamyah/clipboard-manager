@@ -178,6 +178,7 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 - [x] Broader pattern detection for sensitive data: private keys and access tokens in known formats (2.3.0)
 - [ ] Optional encryption
 - [x] Pause automatic capture for 5 minutes or 1 hour (2.3.0)
+- [x] Stop automatic capture in one click, from the footer, the ⋯ menu or the toolbar icon (2.4.0)
 - [ ] Auto-clear rules
 - [ ] Password protection
 - [ ] Secure delete
@@ -239,9 +240,9 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 ---
 
 ## 🎯 Current Status
-**Just Completed:** Version 2.3.0 - paste into the page, number-key copy, copy several as one, pausing capture (see log below)
+**Just Completed:** Version 2.4.0 - source page for "Save selection", one-click stop for capture (see log below)
 **Next Up:** Manual order for pinned items, sync of pinned snippets, images (see "Planned next")
-**Current Version:** 2.3.0
+**Current Version:** 2.4.0
 
 ---
 
@@ -303,13 +304,19 @@ This roadmap outlines the phased approach to transform the Clipboard Manager int
 - Floating window, and side panel / floating window buttons in the header instead of the ⋯ menu
 - Privacy policy and documentation updated for the wider capture (passwords are no longer skipped)
 
-### Version 2.3.0 (Current)
+### Version 2.3.0
 - Paste into the page: Ctrl/Cmd+Enter, and a "Paste from Clipboard Manager" submenu on text fields (pinned first, then recent). Falls back to copying when no field is focused or the page cannot be reached
 - Ctrl/Cmd+1…9 copies the item in that position; the numbers show while the modifier is held
 - Select items → copy several as one text. Hovering a row swaps its type icon for a checkbox that starts a selection
 - Pause automatic saving for 5 minutes or 1 hour; the clipboard is not read during a pause. A footer button pauses for 5 minutes in one click
 - Settings button in the footer; in narrow side panels the footer drops key hints instead of clipping them
 - Automatic saving skips private keys and access tokens as well as card numbers (setting, on by default)
+- No new permissions
+
+### Version 2.4.0 (Current)
+- Items saved with right-click "Save selection" keep the page's address and title (`source`); the row shows the site under the text and opens the page on click, the details panel shows the title. Not recorded in Incognito. Search matches the site
+- Automatic saving can be stopped in one click: a stop button in the footer (with Undo), "Stop automatic saving" in the ⋯ menu, and a footer pill "Automatic saving is off · Turn on" after a quick stop
+- Right-click the toolbar icon to pause, resume, stop or turn on automatic saving; the icon's badge shows "II" while paused and "off" after a stop
 - No new permissions
 
 ### Planned next
@@ -319,6 +326,7 @@ Chosen from what users of clipboard managers ask for most; not started.
 - Images (the watcher reads text only, and images need IndexedDB instead of `chrome.storage.local`)
 
 ### Decided against for now
+- Source page for automatically saved items: the clipboard does not say where a copy was made, so the best possible is a guess (the tab in front at the time), which needs the `tabs` permission ("Read your browsing history" warning) and is wrong for copies made in other apps. Could come back as an opt-in setting with an optional permission
 - Text expansion: needs a content script on every site, which means bringing back the `<all_urls>` access removed in 2.2.0
 - Scheduled automatic backups: writing a file without a click needs the `downloads` permission, which shows an install warning
 
@@ -327,5 +335,5 @@ Chosen from what users of clipboard managers ask for most; not started.
 
 ---
 
-*Last Updated: 2026-11-22*
+*Last Updated: 2026-12-05*
 *Current Version: 2.2.0*

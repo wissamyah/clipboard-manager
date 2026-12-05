@@ -61,6 +61,7 @@
         </span>
         <span class="footer-actions">
           <button type="button" class="icon-btn sm" id="pause-btn" aria-label="Pause saving for 5 minutes" title="Pause saving for 5 minutes" data-icon="pause" data-icon-size="14" hidden></button>
+          <button type="button" class="icon-btn sm" id="stop-btn" aria-label="Stop automatic saving" title="Stop automatic saving" data-icon="stop" data-icon-size="14" hidden></button>
           <button type="button" class="icon-btn sm" id="settings-btn" aria-label="Settings" title="Settings" data-icon="settings" data-icon-size="14"></button>
         </span>
       </footer>
@@ -74,7 +75,9 @@
       <button type="button" role="menuitem" data-menu="pause-5" data-capture="running"><span data-icon="pause"></span>Pause saving for 5 minutes</button>
       <button type="button" role="menuitem" data-menu="pause-60" data-capture="running"><span data-icon="pause"></span>Pause saving for 1 hour</button>
       <button type="button" role="menuitem" data-menu="resume" data-capture="paused"><span data-icon="play"></span>Resume saving</button>
-      <hr data-capture="any">
+      <button type="button" role="menuitem" data-menu="stop" data-capture="running paused"><span data-icon="stop"></span>Stop automatic saving</button>
+      <button type="button" role="menuitem" data-menu="start" data-capture="stopped"><span data-icon="play"></span>Turn on automatic saving</button>
+      <hr data-capture="running paused stopped">
       <button type="button" role="menuitem" data-menu="import"><span data-icon="upload"></span>Import…</button>
       <button type="button" role="menuitem" data-menu="export"><span data-icon="download"></span>Export</button>
       <hr>
@@ -98,6 +101,7 @@
         <input id="d-name" class="field" type="text" maxlength="80" placeholder="Add a name (optional)" aria-label="Name" autocomplete="off">
         <textarea id="d-text" class="field text-field" spellcheck="false" placeholder="Type or paste the text to keep" aria-label="Content"></textarea>
         <div class="detail-meta" id="d-meta"></div>
+        <div class="detail-source" id="d-source" hidden></div>
         <div class="detail-tags">
           <div class="tag-list" id="d-tags"></div>
           <input id="d-tag-input" class="tag-input" type="text" list="d-tag-options" maxlength="32" placeholder="Add tag…" aria-label="Add tag" autocomplete="off">
@@ -140,7 +144,7 @@
             <label class="set-row">
               <div>
                 <div class="set-label">Save copies automatically</div>
-                <div class="set-desc">Saves any text you copy while Chrome is running, in Chrome or in any other app. That includes passwords you copy. Everything stays on this device. You can pause it for a while from the ⋯ menu or the pause button in the footer.</div>
+                <div class="set-desc">Saves any text you copy while Chrome is running, in Chrome or in any other app. That includes passwords you copy. Everything stays on this device. To pause or stop it in one click, use the buttons in the footer, the ⋯ menu, or right-click the toolbar icon.</div>
               </div>
               <input type="checkbox" class="switch" id="s-capture">
             </label>

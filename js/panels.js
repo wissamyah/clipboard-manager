@@ -119,6 +119,20 @@
     if (item) parts.push(`Saved ${new Date(item.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`);
     d.meta.replaceChildren(...parts.map((p) => Object.assign(document.createElement('span'), { textContent: p })));
 
+    // Where it was saved from
+    const source = item?.source;
+    d.source.hidden = !source;
+    if (source) {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'detail-source-link';
+      link.title = source.url;
+      link.append(source.title || CM.sourceHost(source));
+      const host = Object.assign(document.createElement('span'), { className: 'detail-source-host', textContent: CM.sourceHost(source) });
+      link.addEventListener('click', () => chrome.tabs.create({ url: source.url }));
+      d.source.replaceChildren(Object.assign(document.createElement('span'), { textContent: 'From' }), link, source.title ? host : '');
+    }
+
     // Tags
     d.tags.replaceChildren(
       ...D.tags.map((tag) => {
@@ -237,6 +251,7 @@
         name: $('#d-name'),
         text: $('#d-text'),
         meta: $('#d-meta'),
+        source: $('#d-source'),
         tags: $('#d-tags'),
         tagInput: $('#d-tag-input'),
         tagOptions: $('#d-tag-options'),
@@ -387,7 +402,7 @@
   async function toggleCapture() {
     // The service worker starts or stops the clipboard watcher when the setting changes.
     const autoCapture = s.capture.checked;
-    await CM.app.actions.setSettings({ autoCapture, pauseUntil: 0 });
+    await CM.app.actions.setSettings({ autoCapture, pauseUntil: 0, quickStopped: false });
     CM.app.toast(autoCapture ? 'Automatic saving is on' : 'Automatic saving is off');
   }
 

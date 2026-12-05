@@ -45,9 +45,9 @@
         <h1>Your clipboard stays on your device</h1>
         <p class="lead">This policy explains what Clipboard Manager stores, when it reads text, and the control you have over it.</p>
         <div class="meta">
-          <span class="pill accent">Version 2.3.0</span>
-          <span class="pill">Last updated November 22, 2026</span>
-          <span class="pill">Effective November 22, 2026</span>
+          <span class="pill accent">Version 2.4.0</span>
+          <span class="pill">Last updated December 5, 2026</span>
+          <span class="pill">Effective December 5, 2026</span>
         </div>
       </header>
 
@@ -57,7 +57,14 @@
       </div>
 
       <section id="changes">
-        <h2>What changed in version 2.3</h2>
+        <h2>What changed in version 2.4</h2>
+        <p>Version 2.4 records where a selection you save from the right-click menu came from, and makes automatic saving quicker to stop. No new permission is requested.</p>
+        <ul>
+          <li><strong>The page a selection came from.</strong> When you choose <strong>Save selection to Clipboard Manager</strong>, the extension now also stores the address and the title of that page with the text, and shows the site's name under the item. Chrome supplies both with the menu click, under the permissions this menu item already had. Nothing is stored for selections saved in Incognito windows. Automatic saving still does not know, and does not record, where a copy came from.</li>
+          <li><strong>Stop automatic saving in one click.</strong> Besides pausing it, you can now turn automatic saving off from the footer, the <strong>⋯</strong> menu, or the menu you get by right-clicking the extension's toolbar icon, and turn it back on just as quickly. The toolbar icon shows when saving is paused or off.</li>
+        </ul>
+
+        <h3>What changed in version 2.3</h3>
         <p>Version 2.3 adds a way to put saved text straight into a page, and more control over automatic saving. No new permission is requested.</p>
         <ul>
           <li><strong>Paste into the page.</strong> When you ask for it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd> on an item, or right-click → <strong>Paste from Clipboard Manager</strong>), the extension inserts that item's text into the text field you are in. It looks for the focused field and writes the text there; it does not read the page's content. This uses the permissions the right-click “Save selection” item already had.</li>
@@ -98,14 +105,15 @@
             <tbody>
               <tr><td><strong>Saved text</strong></td><td>The clipboard history itself: text you save with the Save button, the right-click menu, a new snippet or, if enabled, automatic saving.</td></tr>
               <tr><td><strong>Timestamps</strong></td><td>When each item was saved, used for sorting and optional automatic deletion.</td></tr>
+              <tr><td><strong>Source page</strong></td><td>For text saved with the right-click “Save selection” item only: the address and title of the page it was selected on, so you can see where it came from and go back to it. Not recorded in Incognito windows, nor for anything else you save.</td></tr>
               <tr><td><strong>Names and tags</strong></td><td>Labels you add to organize items.</td></tr>
               <tr><td><strong>Pins and favorites</strong></td><td>Which items you marked as important.</td></tr>
               <tr><td><strong>Content type</strong></td><td>A label worked out on your device (link, email, phone, color, code or text).</td></tr>
-              <tr><td><strong>Settings</strong></td><td>Theme, automatic saving (including whether it is paused and whether secrets are skipped), item limit, automatic deletion and time format.</td></tr>
+              <tr><td><strong>Settings</strong></td><td>Theme, automatic saving (including whether it is paused or stopped and whether secrets are skipped), item limit, automatic deletion and time format.</td></tr>
             </tbody>
           </table>
         </div>
-        <p>The extension does not record which website a piece of text came from, your browsing history, or anything about pages beyond the text you copy or select.</p>
+        <p>The extension does not record your browsing history, or anything about pages beyond the text you copy or select. The only page addresses it keeps are those of selections you save with the right-click menu, as described above; it never records which website or app an automatically saved copy came from.</p>
         <p>The Overview in Settings (item counts and a 7-day activity chart) is calculated on your device from this data each time you open it. Nothing is logged or sent.</p>
       </section>
 
@@ -116,7 +124,7 @@
           <li>While Chrome is running, the extension checks the clipboard about once a second from a hidden page of its own.</li>
           <li>When the text on the clipboard changes, the new text is saved to your local history. This covers anything you copy or cut on your computer, in Chrome (including Incognito windows) or in any other app, even while Chrome is in the background.</li>
           <li>Text that looks like a payment-card number, a private key or an access token in a well-known format (for example GitHub, AWS, Stripe or a JSON Web Token) is skipped, unless you turn off <strong>Skip card numbers and secret keys</strong>. Nothing else is filtered: the clipboard does not reveal which app or field a copy came from, so passwords, one-time codes and other secrets without a recognizable shape are saved.</li>
-          <li>You can pause automatic saving for 5 minutes or 1 hour from the <strong>⋯</strong> menu, or for 5 minutes with the pause button in the footer. During a pause the hidden page is closed and the clipboard is not read; what you copy in that time is never saved, including after the pause ends.</li>
+          <li>You can pause automatic saving for 5 minutes or 1 hour, or stop it until you turn it back on, from the buttons in the footer, the <strong>⋯</strong> menu, or the menu you get by right-clicking the extension's toolbar icon. While it is paused or stopped the hidden page is closed and the clipboard is not read; what you copy in that time is never saved, including after saving resumes.</li>
           <li>Only text is read. Images and files are ignored. Whatever was on the clipboard before you turned the setting on, or before Chrome started, is not saved.</li>
           <li>Automatic saving does not read or change the pages you visit, and it does not send anything anywhere.</li>
           <li>Turning the setting off closes the hidden page and stops the clipboard checks immediately. Nothing is read when Chrome is not running.</li>
@@ -126,7 +134,7 @@
         </div>
 
         <h3>Saving a selection from the right-click menu</h3>
-        <p>When you choose <strong>Save selection to Clipboard Manager</strong>, the extension reads the selected text on that page at that moment and saves it. It does not read anything else on the page, and it works whether or not automatic saving is on.</p>
+        <p>When you choose <strong>Save selection to Clipboard Manager</strong>, the extension reads the selected text on that page at that moment and saves it, together with the page's address and title so the item can show where it came from (not in Incognito windows). It does not read anything else on the page, and it works whether or not automatic saving is on. You can delete the item, and with it the address, at any time.</p>
 
         <h3>Pasting a saved item into a page</h3>
         <p>When you press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd> on an item, or choose an item under <strong>Paste from Clipboard Manager</strong> in the right-click menu, the extension inserts that item's text into the text field that has focus on the current page. It checks which field is focused and writes the text there. It does not read what the page or the field contains, it does nothing on a page until you ask, and the page receives only the text you chose to paste.</p>
@@ -183,8 +191,8 @@
               <tr><td><strong>clipboardRead</strong></td><td>Read the text on your clipboard when you click Save and, if you turn on automatic saving, whenever the clipboard changes.</td></tr>
               <tr><td><strong>clipboardWrite</strong></td><td>Copy a saved item back to your clipboard when you click it.</td></tr>
               <tr><td><strong>storage</strong></td><td>Keep your history and settings in Chrome's local storage.</td></tr>
-              <tr><td><strong>contextMenus</strong></td><td>Add “Save selection to Clipboard Manager” and “Paste from Clipboard Manager” to the right-click menu.</td></tr>
-              <tr><td><strong>activeTab</strong></td><td>Reach the current page only at the moment you use one of those menu items or paste an item into the page.</td></tr>
+              <tr><td><strong>contextMenus</strong></td><td>Add “Save selection to Clipboard Manager” and “Paste from Clipboard Manager” to the right-click menu, and the pause, stop and resume controls to the toolbar icon's menu.</td></tr>
+              <tr><td><strong>activeTab</strong></td><td>Reach the current page only at the moment you use one of those menu items or paste an item into the page. For “Save selection” this includes the page's address and title, which are saved with the text.</td></tr>
               <tr><td><strong>scripting</strong></td><td>Read the selected text for “Save selection”, and insert the item you chose into the focused text field when you paste.</td></tr>
               <tr><td><strong>sidePanel</strong></td><td>Show the history in Chrome's side panel.</td></tr>
               <tr><td><strong>offscreen</strong></td><td>Open the hidden page that checks the clipboard, only while automatic saving is on. Chrome does not let an extension read the clipboard in the background any other way.</td></tr>

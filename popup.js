@@ -80,7 +80,8 @@
   function haystack(item) {
     let value = haystacks.get(item);
     if (value === undefined) {
-      value = `${item.title || ''}\n${item.text}\n${item.tags.join('\n')}`.toLowerCase();
+      const source = item.source ? `${CM.sourceHost(item.source)}\n${item.source.title || ''}` : '';
+      value = `${item.title || ''}\n${item.text}\n${item.tags.join('\n')}\n${source}`.toLowerCase();
       haystacks.set(item, value);
     }
     return value;
@@ -205,6 +206,7 @@
       { class: 'row-body' },
       item.title && h('div', { class: 'row-title' }, highlight(item.title)),
       h('div', { class: `row-text${item.type === 'code' ? ' mono' : ''}` }, highlight(preview(item))),
+      item.source && sourceLine(item.source),
       item.tags.length > 0 &&
         h(
           'div',
@@ -242,6 +244,19 @@
     el.replaceChildren(check, typeTile, body, trail);
   }
 
+  /** The site an item was saved from, under its text; clicking it opens the page. */
+  function sourceLine(source) {
+    const host = CM.sourceHost(source);
+    if (!host) return null;
+    const label = source.title ? `${source.title}\n${source.url}` : source.url;
+    return h(
+      'span',
+      { class: 'row-source', title: `Open ${label}`, dataset: { act: 'source' } },
+      h('span', { class: 'row-source-icon', html: CM.icon('external', 11) }),
+      h('span', { class: 'row-source-host' }, highlight(host))
+    );
+  }
+
   function rowSignature(item) {
     return [
       item.timestamp,
@@ -251,6 +266,8 @@
       item.type,
       item.title || '',
       item.tags.join(','),
+      item.source?.url || '',
+      item.source?.title || '',
       state.terms.join(' '),
       item.text.length,
       item.text.slice(0, PREVIEW_LENGTH)
@@ -395,33 +412,69 @@
     renderCaptureState();
   }
 
-  /** Pause controls: menu entries and a footer button while capture is on, a footer pill while it is paused. */
+  /**
+   * Capture controls. Running: pause and stop buttons in the footer. Paused:
+   * a "paused until" pill and the stop button. Stopped from one of these
+   * controls: a "turn on" pill. Menu entries carry the modes they show in.
+   */
   function renderCaptureState() {
-    const { autoCapture, pauseUntil } = state.settings;
-    const remaining = pauseUntil - Date.now();
-    const mode = !autoCapture ? 'off' : remaining > 0 ? 'paused' : 'running';
+    const { pauseUntil } = state.settings;
+    const mode = CM.captureMode(state.settings);
 
     for (const el of els.menu.querySelectorAll('[data-capture]')) {
-      el.hidden = mode === 'off' || (el.dataset.capture !== 'any' && el.dataset.capture !== mode);
+      el.hidden = !el.dataset.capture.split(' ').includes(mode);
     }
-    els.pausePill.hidden = mode !== 'paused';
+    els.pausePill.hidden = mode !== 'paused' && mode !== 'stopped';
     els.pauseBtn.hidden = mode !== 'running';
-    els.app.classList.toggle('capture-paused', mode === 'paused');
+    els.stopBtn.hidden = mode !== 'running' && mode !== 'paused';
+    els.app.classList.toggle('capture-paused', !els.pausePill.hidden);
 
     clearTimeout(pauseTimer);
-    if (mode !== 'paused') return;
-    const until = new Date(pauseUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    els.pausePill.replaceChildren(
-      h('span', { class: 'pause-icon', html: CM.icon('pause', 11, true) }),
-      `Saving paused until ${until}`,
-      h('span', { class: 'pause-resume' }, 'Resume')
-    );
-    pauseTimer = setTimeout(renderCaptureState, remaining + 250);
+    if (mode === 'stopped') {
+      els.pausePill.title = 'Turn automatic saving back on';
+      els.pausePill.replaceChildren(
+        h('span', { class: 'pause-icon', html: CM.icon('stop', 11, true) }),
+        'Automatic saving is off',
+        h('span', { class: 'pause-resume' }, 'Turn on')
+      );
+    } else if (mode === 'paused') {
+      const until = new Date(pauseUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      els.pausePill.title = 'Resume saving now';
+      els.pausePill.replaceChildren(
+        h('span', { class: 'pause-icon', html: CM.icon('pause', 11, true) }),
+        `Saving paused until ${until}`,
+        h('span', { class: 'pause-resume' }, 'Resume')
+      );
+      pauseTimer = setTimeout(renderCaptureState, pauseUntil - Date.now() + 250);
+    }
   }
 
   function pauseCapture(minutes) {
-    CM.Store.setSettings({ pauseUntil: minutes ? Date.now() + minutes * 60000 : 0 });
+    CM.Store.setSettings(minutes ? CM.capturePatch.pause(minutes) : CM.capturePatch.resume());
     toast(minutes ? `Automatic saving paused for ${minutes === 60 ? '1 hour' : `${minutes} minutes`}` : 'Automatic saving resumed');
+  }
+
+  /** Turn automatic saving off in one click, with an Undo that puts back any pause. */
+  function stopCapture() {
+    const { autoCapture, pauseUntil } = state.settings;
+    if (!autoCapture) return;
+    CM.Store.setSettings(CM.capturePatch.stop());
+    toast('Automatic saving stopped', {
+      action: {
+        label: 'Undo',
+        run: () => CM.Store.setSettings({ ...CM.capturePatch.start(), pauseUntil: pauseUntil > Date.now() ? pauseUntil : 0 })
+      }
+    });
+  }
+
+  function startCapture() {
+    CM.Store.setSettings(CM.capturePatch.start());
+    toast('Automatic saving is on');
+  }
+
+  function onPausePillClick() {
+    if (CM.captureMode(state.settings) === 'stopped') startCapture();
+    else pauseCapture(0);
   }
 
   /**
@@ -771,7 +824,13 @@
     else if (action === 'fav') setFlag([item.id], 'favorite', !item.favorite);
     else if (action === 'open') CM.Detail.open(item);
     else if (action === 'del') remove([item.id]);
+    else if (action === 'source') openSource(item.source);
     else copyItem(item);
+  }
+
+  function openSource(source) {
+    const url = source && CM.normalizeUrl(source.url);
+    if (url) chrome.tabs.create({ url });
   }
 
   function onChipClick(event) {
@@ -797,6 +856,8 @@
     else if (action === 'pause-5') pauseCapture(5);
     else if (action === 'pause-60') pauseCapture(60);
     else if (action === 'resume') pauseCapture(0);
+    else if (action === 'stop') stopCapture();
+    else if (action === 'start') startCapture();
     else if (action === 'import') CM.Data.pickImportFile();
     else if (action === 'export') CM.Data.exportItems('json');
     else if (action === 'settings') CM.Settings.open();
@@ -972,8 +1033,9 @@
     els.bulkDelete.addEventListener('click', () => remove([...state.checked]));
     els.bulkDone.addEventListener('click', () => setBulk(false));
 
-    els.pausePill.addEventListener('click', () => pauseCapture(0));
+    els.pausePill.addEventListener('click', onPausePillClick);
     els.pauseBtn.addEventListener('click', () => pauseCapture(5));
+    els.stopBtn.addEventListener('click', stopCapture);
     els.settingsBtn.addEventListener('click', () => CM.Settings.open());
 
     // Holding Ctrl/Cmd shows which number copies which row
@@ -1015,6 +1077,7 @@
       bulkDone: $('#bulk-done'),
       pausePill: $('#pause-pill'),
       pauseBtn: $('#pause-btn'),
+      stopBtn: $('#stop-btn'),
       settingsBtn: $('#settings-btn')
     });
 

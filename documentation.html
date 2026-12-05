@@ -43,7 +43,7 @@
         <h1>Clipboard Manager</h1>
         <p class="lead">A fast, keyboard-friendly clipboard history for Chrome. Save text, find it again in a keystroke, and keep everything on your own device.</p>
         <div class="meta">
-          <span class="pill accent">Version 2.3.0</span>
+          <span class="pill accent">Version 2.4.0</span>
           <span class="pill">Updated November 22, 2026</span>
         </div>
       </header>
@@ -81,6 +81,9 @@
           </div>
         </div>
         <div class="note">
+          <p><strong>New in version 2.4.</strong> Text you save with right-click → <strong>Save selection</strong> now shows the site it came from under the item; click it to go back to the page. Automatic saving can be stopped in one click with the stop button in the footer, the <strong>⋯</strong> menu, or by right-clicking the toolbar icon, and turned back on just as fast.</p>
+        </div>
+        <div class="note">
           <p><strong>New in version 2.3.</strong> Paste an item straight into the page with <kbd>Ctrl</kbd> / <kbd>⌘</kbd> <kbd>Enter</kbd> or the right-click menu. <kbd>Ctrl</kbd> / <kbd>⌘</kbd> <kbd>1</kbd>–<kbd>9</kbd> copies the item in that position, and automatic saving can be paused and now skips private keys and access tokens. Hovering a row turns its icon into a checkbox, so you can select several items and pin, favorite, delete or copy them as one. The footer has two new buttons on the right: one pauses automatic saving for 5 minutes, the other opens Settings.</p>
         </div>
         <div class="note">
@@ -109,13 +112,15 @@
             </thead>
             <tbody>
               <tr><td><strong>Save button</strong></td><td>Copy text anywhere, open Clipboard Manager and click <strong>Save</strong>.</td></tr>
-              <tr><td><strong>Right-click</strong></td><td>Select text on a page, right-click and choose <strong>Save selection to Clipboard Manager</strong>. The toolbar icon shows a check mark when it is saved.</td></tr>
+              <tr><td><strong>Right-click</strong></td><td>Select text on a page, right-click and choose <strong>Save selection to Clipboard Manager</strong>. The toolbar icon shows a check mark when it is saved. The item also remembers the page it came from (except in Incognito windows).</td></tr>
               <tr><td><strong>Automatic saving</strong></td><td>Turn on <strong>Save copies automatically</strong> in Settings. Text you copy or cut anywhere on your computer is saved for you while Chrome is running.</td></tr>
               <tr><td><strong>New snippet</strong></td><td>Open the <strong>⋯</strong> menu and choose <strong>New snippet</strong> to type an item by hand. New snippets are pinned.</td></tr>
             </tbody>
           </table>
         </div>
         <p>Saving text you already have does not create a duplicate; the existing item moves to the top. A single item can hold up to 100,000 characters. Only text is supported, not images or files.</p>
+        <h3>Where an item came from</h3>
+        <p>Items saved with the right-click <strong>Save selection</strong> show the site's name under the text, for example <em>example.com</em>. Click it to open the page in a new tab; the item's details show the page title too. Automatic saving cannot tell where a copy was made (it may not even be in Chrome), so automatically saved items, items saved with the Save button and new snippets have no source. If you save the same text again from another page, the item shows the most recent page.</p>
 
         <h3>About automatic saving</h3>
         <ul>
@@ -123,6 +128,8 @@
           <li>It saves text copied anywhere: web pages, the address bar, PDFs and other apps. It works while Chrome is running, even in the background, and a copy appears within about a second.</li>
           <li>Text that looks like a card number, a private key or an access token (GitHub, AWS, Stripe, JWT and similar) is skipped; you can turn that off in Settings. Passwords are <strong>not</strong> skipped: the clipboard does not say where a copy came from.</li>
           <li><strong>Pause it</strong> before copying something you do not want kept: open the <strong>⋯</strong> menu and choose <strong>Pause saving for 5 minutes</strong> or <strong>1 hour</strong>, or click the pause button at the right of the footer to pause for 5 minutes. The footer shows when saving resumes; click it to resume sooner. Nothing copied during a pause is saved.</li>
+          <li><strong>Stop it</strong> in one click with the stop button (the square) at the right of the footer, or <strong>Stop automatic saving</strong> in the <strong>⋯</strong> menu. It stays off until you turn it back on: the footer then reads <strong>Automatic saving is off · Turn on</strong>. An <strong>Undo</strong> button appears for a few seconds in case you clicked by mistake.</li>
+          <li><strong>From the toolbar icon.</strong> Right-click the Clipboard Manager icon in Chrome's toolbar to pause, resume, stop or turn on automatic saving without opening the list. The icon shows <strong>II</strong> while saving is paused and <strong>off</strong> after you stop it.</li>
           <li>Copying an item from Clipboard Manager itself does not save it again. Whatever was on the clipboard before you turned it on is not saved.</li>
         </ul>
         <div class="note warn">
@@ -133,7 +140,7 @@
       <section id="finding">
         <h2>Finding items</h2>
         <ul>
-          <li><strong>Search.</strong> Just start typing. Search looks at the text, the name and the tags of every item, and highlights the matches. Several words narrow the results.</li>
+          <li><strong>Search.</strong> Just start typing. Search looks at the text, the name, the tags and the source site of every item, and highlights the matches. Several words narrow the results.</li>
           <li><strong>Filters.</strong> Use the chips under the search bar: All, Pinned, Favorites, Links or Code. Tag chips can be combined with them and with each other.</li>
           <li><strong>Sort.</strong> The arrow at the end of the chip row switches between newest first and oldest first. Pinned items always stay on top.</li>
         </ul>
@@ -202,7 +209,7 @@
             </thead>
             <tbody>
               <tr><td><strong>Theme</strong></td><td>System, Light or Dark.</td></tr>
-              <tr><td><strong>Save copies automatically</strong></td><td>Saves the text you copy anywhere on your computer while Chrome is running. Off by default. Pause it from the <strong>⋯</strong> menu or the pause button in the footer.</td></tr>
+              <tr><td><strong>Save copies automatically</strong></td><td>Saves the text you copy anywhere on your computer while Chrome is running. Off by default. Pause or stop it from the buttons in the footer, the <strong>⋯</strong> menu, or the toolbar icon's right-click menu.</td></tr>
               <tr><td><strong>Skip card numbers and secret keys</strong></td><td>Automatic saving leaves out text that looks like a card number, a private key or an access token. On by default. Passwords cannot be recognized.</td></tr>
               <tr><td><strong>Open shortcut</strong></td><td>Shows the current shortcut and lets you change it.</td></tr>
               <tr><td><strong>Keep up to</strong></td><td>100, 500, 1,000 or 5,000 items. The oldest unprotected items are removed first.</td></tr>
@@ -252,7 +259,7 @@
             </thead>
             <tbody>
               <tr><td><strong>Save does nothing</strong></td><td>The clipboard must contain text. Images and files are not supported.</td></tr>
-              <tr><td><strong>A copy was not saved automatically</strong></td><td>Check that <strong>Save copies automatically</strong> is on and that Chrome is running. Check that saving is not paused (the footer says so). Only text is saved, not images or files. Card numbers, private keys and access tokens are skipped unless you turned that off, and copying the same text twice in a row counts once.</td></tr>
+              <tr><td><strong>A copy was not saved automatically</strong></td><td>Check that <strong>Save copies automatically</strong> is on and that Chrome is running. Check that saving is not paused or stopped (the footer and the toolbar icon say so). Only text is saved, not images or files. Card numbers, private keys and access tokens are skipped unless you turned that off, and copying the same text twice in a row counts once.</td></tr>
               <tr><td><strong>Paste into the page copied instead</strong></td><td>Click in the text field first, then open Clipboard Manager from the toolbar icon or the shortcut. Chrome does not allow extensions on its own pages or the Chrome Web Store, and some editors that draw their own text area do not accept inserted text.</td></tr>
               <tr><td><strong>The shortcut does not work</strong></td><td>Another extension may already use it. Change it from Settings.</td></tr>
               <tr><td><strong>The file picker closes the popup</strong></td><td>Open Clipboard Manager in the side panel or the floating window and import from there.</td></tr>
@@ -273,7 +280,7 @@
 
       <footer class="site-footer">
         <p>&copy; 2024–2026 Clipboard Manager. All rights reserved.</p>
-        <p>Version 2.3.0</p>
+        <p>Version 2.4.0</p>
       </footer>
     </main>
   </div>
