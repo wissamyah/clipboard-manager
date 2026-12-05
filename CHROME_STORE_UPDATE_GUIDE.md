@@ -62,11 +62,64 @@ Compress-Archive -Force -DestinationPath ../clipboard-manager-v2.5.0.zip -Path `
 ## Step 4: Update Store Listing
 
 ### Update Description
-Replace the v1.2.1 feature text (the statistics dashboard, storage optimization, compression and markdown preview no longer exist):
+Paste this as the full store description (it is the text currently live, updated for 2.4 and 2.5):
 
 ```
+Clipboard Manager - Clipboard history for Chrome
+
+A fast, keyboard-friendly clipboard history. Save text, find it again in a keystroke, and keep everything on your own device.
+
+SAVE
+• Click Save to keep whatever text you just copied
+• Right-click any selection and choose "Save selection to Clipboard Manager"; the item remembers the page it came from
+• Optional automatic saving: record the text you copy anywhere on your computer while Chrome is running (off by default)
+• Optional: copies made on a web page show the site they came from; click it to go back to the page
+• Pause automatic saving for 5 minutes or 1 hour, or stop it in one click, from the footer, the menu or the toolbar icon
+• Write your own snippets, give them a name, and edit them later
+• Saving the same text twice moves it to the top instead of duplicating it
+
+FIND
+• Just start typing to search text, names, tags and the site an item came from, with highlighted matches
+• Filter by Pinned, Favorites, Links, Code and your own tags, in any combination
+• Items are labelled automatically as link, email, phone number, color, code or text
+• Sort newest or oldest first
+
+USE
+• Click any item to copy it
+• Paste an item straight into the page: Ctrl/Cmd+Enter, or right-click a text field and choose "Paste from Clipboard Manager"
+• Ctrl/Cmd+1 to 9 copies the item in that position
+• Select several items and copy them as one text
+
+ORGANIZE
+• Pin items to the top and mark favorites
+• Add tags; each one gets its own color and becomes a filter
+• Hover an item and tick its checkbox to select several, then pin, favorite or delete them at once
+• Deleting offers Undo
+
+WORK FASTER
+• Open with Alt+Shift+V (customizable)
+• Full keyboard control: arrows to move, Enter to copy, Shift+Enter for details
+• Side panel: keep your history open beside the page
+• Floating window: keep the list open in its own small window
+• Right-click the toolbar icon to pause, resume or stop automatic saving; the icon shows when saving is paused or off
+• Light and dark themes that follow your system
+
+YOU CONTROL YOUR DATA
+• Everything is stored locally on your device
+• No accounts, no analytics, no network requests
+• No access to the sites you visit, unless you turn on "Show the page for copies"
+• Keep up to 100, 500, 1,000 or 5,000 items, with optional automatic deletion after 7, 30 or 90 days
+• Pinned items and favorites are never removed automatically
+• Export a full JSON backup and import it again, or export plain text
+
+ABOUT AUTOMATIC SAVING
+Automatic saving is off unless you turn it on. When it is on, it saves any text you copy while Chrome is running, in Chrome or in any other app. That includes passwords you copy: the clipboard does not say which field a copy came from, so they cannot be skipped. Text that looks like a card number, a private key or an access token is skipped (you can turn this off). Pause or stop saving before copying something you do not want kept; while paused or stopped, the clipboard is not read at all. Saved text is not encrypted.
+
+ABOUT "SHOW THE PAGE FOR COPIES"
+Off by default. When you turn it on, Chrome asks you to allow access to the sites you visit. The extension uses it only to notice that you copied something on a page and to save that page's address and title with the text. It does not read the page. Nothing is recorded in Incognito windows, and copies made in other apps show no page. Turning it off gives the access back.
+
 NEW IN 2.5
-• Optional: text you copy on a web page shows the site it came from (asks for site access; off by default)
+• Optional: text you copy on a web page with Ctrl/Cmd+C shows the site it came from (asks for site access; off by default)
 
 NEW IN 2.4
 • Text saved with right-click "Save selection" shows the site it came from; click it to go back to the page
@@ -74,38 +127,24 @@ NEW IN 2.4
 • The toolbar icon shows when automatic saving is paused or off
 
 NEW IN 2.3
-• Paste a saved item straight into the page: Ctrl/Cmd+Enter, or right-click a text field
+• Paste a saved item straight into the page
 • Ctrl/Cmd+1 to 9 copies the item in that position
-• Hover an item and tick its checkbox to select several; copy them as one
-• Pause automatic saving for 5 minutes or 1 hour, from the menu or the footer
+• Select items by hovering and ticking a checkbox; copy several as one
+• Pause automatic saving, with a one-click button in the footer
 • Automatic saving skips private keys and access tokens as well as card numbers
 
 NEW IN 2.2
-• Automatic saving now records text you copy anywhere on your computer, not only on web pages (optional, off by default)
-• No access to the sites you visit is needed (2.5 asks for it only if you turn on "Show the page for copies")
-• Floating window, with one-click buttons for it and the side panel
+• Automatic saving now covers text copied anywhere on your computer, not only on web pages
+• Floating window
 
-VERSION 2.0 - A COMPLETE REDESIGN
+NEW IN 2.0
+• Redesigned interface: compact list, one search bar, click any item to copy
+• Side panel, light and dark themes, optional automatic saving
+• Editing, named snippets and Undo
+• Existing history, pins, favorites and tags are carried over automatically
 
-NEW
-• New interface: compact list, one search bar, click any item to copy
-• Light and dark themes that follow your system
-• Automatic saving (optional): record what you copy without pressing Save
-• Edit saved text, name it, and build reusable snippets
-• Side panel: keep your history open beside the page
-• Keyboard shortcut (Alt+Shift+V) and right-click "Save selection"
-• Undo for deletes
-
-ORGANIZE
-• Search text, names and tags with highlighted matches
-• Combine filters: Pinned, Favorites, Links, Code and your tags
-• Pins and favorites are never removed automatically
-• Select several items to pin, favorite or delete at once
-
-PRIVATE BY DESIGN
-• Everything stays on your device
-• No accounts, no analytics, no network requests
-• Full JSON backup and restore
+Text only; images and files are not supported.
+Free, no signup. Support and issue tracker on GitHub. See the privacy policy for details.
 ```
 
 ### Update Screenshots (Recommended)
@@ -129,7 +168,7 @@ Open the "Privacy practices" tab. Several answers change in v2.0.0.
 - **storage**: "Stores the clipboard history and settings locally on the user's device"
 - **contextMenus**: "Adds 'Save selection to Clipboard Manager' on selected text, on text fields a 'Paste from Clipboard Manager' submenu listing the user's pinned and most recent saved items, and on the toolbar icon the controls to pause, resume, stop or turn on automatic saving"
 - **activeTab**: "Gives access to the current page only when the user invokes the extension there: to read the selected text for 'Save selection' (stored locally with the page's address and title, so the item shows where it came from; not in Incognito), or to insert a saved item the user picked into the focused text field"
-- **scripting**: "Reads the selected text for 'Save selection', and inserts the saved item the user chose into the focused text field ('Paste into the page'). The injected function is part of the package; nothing runs on a page without a user action"
+- **scripting**: "Reads the selected text for 'Save selection', and inserts the saved item the user chose into the focused text field ('Paste into the page'). Only if the user turns on 'Show the page for copies' and grants site access, it also registers a content script (js/copy-source.js) that reports when a copy happens on a page and reads nothing; it is unregistered when the setting or automatic saving is off. All code is part of the package"
 - **sidePanel**: "Lets the user open their clipboard history in Chrome's side panel"
 - **offscreen**: "Service workers cannot read the clipboard. While the user has 'Save copies automatically' turned on, an offscreen document (reason: CLIPBOARD) reads the clipboard text and passes it to the service worker, which stores it in chrome.storage.local. The document is closed when the setting is turned off. Nothing is transmitted"
 - **alarms**: "A one-minute alarm, set only while 'Save copies automatically' is on, re-opens the offscreen clipboard document if Chrome has closed it. A second, one-off alarm resumes automatic saving when a pause the user started ends"
