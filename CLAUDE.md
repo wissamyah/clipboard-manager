@@ -55,6 +55,9 @@ No build process - vanilla JavaScript.
 2. Reload the extension after changes.
 3. `node --check <file>` is the only automated check; there is no test suite.
 
+### Git
+- No branches. All work is committed directly on `main` and pushed to `origin/main`. Do not create feature branches, worktree branches or pull requests.
+
 ## Key Implementation Details
 
 ### Storage (chrome.storage.local, schemaVersion 2)
